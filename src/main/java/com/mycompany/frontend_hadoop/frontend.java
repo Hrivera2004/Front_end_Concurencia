@@ -720,7 +720,7 @@ public class frontend extends javax.swing.JFrame {
     String spark_py = "~/spark/Pre_procesamiento.py";
     String wordfreq_jar = "~/wordfreq/target/hadoop-project-1.0-SNAPSHOT.jar";
     String uni_o_bi = "unigram";
-
+    
     void open_jd() {
         jDialog_LoadingPanel.setLocationRelativeTo(this);
         jDialog_LoadingPanel.toFront();
@@ -883,22 +883,22 @@ public class frontend extends javax.swing.JFrame {
                 String winPath = selectedFile.getAbsolutePath();
                 String wslPath = winPath.replace("C:", "/mnt/c").replace("\\", "/");
 
-                // Clean input Hadoop
-                String Cmd = "hdfs dfs -rm " + input_hdfs + selectedFile.getName();
-                this.publish("\nCleaning input Hadoop -Starting");
-                Execute_WSL_Command(Cmd);
-                this.publish("Cleaning input Hadoop -Done");
-
-                // Upload to Hadoop
-                Cmd = "hdfs dfs -put " + wslPath + " " + input_hdfs;
-                this.publish("\nUploading to Hadoop -Starting");
-                if (Execute_WSL_Command(Cmd)) {
-                    throw exceptionNow();
-                }
-                this.publish("Upload to Hadoop -Done");
+//                // Clean input Hadoop
+//                String Cmd = "hdfs dfs -rm " + input_hdfs + selectedFile.getName();
+//                this.publish("\nCleaning input Hadoop -Starting");
+//                Execute_WSL_Command(Cmd);
+//                this.publish("Cleaning input Hadoop -Done");
+//
+//                // Upload to Hadoop
+//                Cmd = "hdfs dfs -put " + wslPath + " " + input_hdfs;
+//                this.publish("\nUploading to Hadoop -Starting");
+//                if (Execute_WSL_Command(Cmd)) {
+//                    throw exceptionNow();
+//                }
+//                this.publish("Upload to Hadoop -Done");
 
                 // Spark pre-processing
-                Cmd = "spark-submit " + spark_py + " " + input_hdfs + selectedFile.getName() + " " + column;
+                String Cmd = "spark-submit " + spark_py + " " + wslPath + " " + column;
                 this.publish("\nSpark pre-processing -Starting");
                 Execute_WSL_Command(Cmd);
                 this.publish("Spark pre-processing -Done");
