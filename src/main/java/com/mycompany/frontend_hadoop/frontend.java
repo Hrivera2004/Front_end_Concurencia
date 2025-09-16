@@ -4,13 +4,23 @@
  */
 package com.mycompany.frontend_hadoop;
 
+import java.awt.Color;
+import java.awt.Font;
 import java.io.BufferedReader;
 import java.io.File;
+import java.io.FileReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import javax.swing.JFileChooser;
+import java.util.List;
+import java.util.ArrayList;
+import javax.swing.JOptionPane;
+import javax.swing.SwingWorker;
+import javax.swing.filechooser.FileNameExtensionFilter;
+import javax.swing.table.DefaultTableModel;
+import javax.swing.table.JTableHeader;
 
 /**
  *
@@ -23,7 +33,40 @@ public class frontend extends javax.swing.JFrame {
      */
     public frontend() {
         initComponents();
-        Execute_WSL_Command("start-dfs.sh");
+        
+        Boot_up();
+        Runtime.getRuntime().addShutdownHook(
+                new Thread(() -> {
+                    try {
+                        System.out.println("Stopping Hadoop before exit...");
+                        stop_hdfs();
+                    } catch (Exception e) {
+                        e.printStackTrace();
+                    }
+                }
+                )
+        );
+    }
+    private void Boot_up() {
+        ProcessBuilder warmup = new ProcessBuilder("wsl", "-d", "Ubuntu", "--", "echo", "WSL started");
+        Process warmupProcess;
+        try {
+            warmupProcess = warmup.start();
+            warmupProcess.waitFor();
+        } catch (IOException ex) {
+            Logger.getLogger(frontend.class.getName()).log(Level.SEVERE, null, ex);
+        } catch (InterruptedException ex) {
+            Logger.getLogger(frontend.class.getName()).log(Level.SEVERE, null, ex);
+        }
+        
+        
+        Execute_bootup_WSL_Command("start-dfs.sh");
+        Execute_bootup_WSL_Command("start-yarn.sh");
+    }
+    private void stop_hdfs() {
+        System.out.println("Stopping Hadoop before exit...");
+        Execute_bootup_WSL_Command("stop-dfs.sh");
+        Execute_bootup_WSL_Command("stop-yarn.sh");
     }
 
     /**
@@ -35,21 +78,258 @@ public class frontend extends javax.swing.JFrame {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
+        buttonGroup_order = new javax.swing.ButtonGroup();
+        jDialog_LoadingPanel = new javax.swing.JDialog();
+        jPanel_ok = new javax.swing.JPanel();
+        jScrollPane2 = new javax.swing.JScrollPane();
+        jTextArea_DisplayProcess = new javax.swing.JTextArea();
+        jPanel3 = new javax.swing.JPanel();
+        jButton_Close = new javax.swing.JButton();
+        jDialog_choice = new javax.swing.JDialog();
+        jPanel_ok1 = new javax.swing.JPanel();
+        jPanel4 = new javax.swing.JPanel();
+        jButton_ok = new javax.swing.JButton();
+        jButton_Close2 = new javax.swing.JButton();
+        jComboBox_choice = new javax.swing.JComboBox<>();
+        jLabel2 = new javax.swing.JLabel();
+        jRadioButton_unii = new javax.swing.JRadioButton();
+        jRadioButton_pares = new javax.swing.JRadioButton();
+        jLabel5 = new javax.swing.JLabel();
+        jSeparator3 = new javax.swing.JSeparator();
+        jSeparator4 = new javax.swing.JSeparator();
+        jLabel7 = new javax.swing.JLabel();
+        jLabel_file = new javax.swing.JLabel();
+        buttonGroup_Unico_pares = new javax.swing.ButtonGroup();
         jPanel1 = new javax.swing.JPanel();
         jPanel2 = new javax.swing.JPanel();
         jLabel1 = new javax.swing.JLabel();
         jLabel3 = new javax.swing.JLabel();
         jButton_load = new javax.swing.JButton();
-        jButton2 = new javax.swing.JButton();
-        jButton3 = new javax.swing.JButton();
+        jButton_clear = new javax.swing.JButton();
         jLabel4 = new javax.swing.JLabel();
         jSeparator1 = new javax.swing.JSeparator();
         jButton_Exit = new javax.swing.JButton();
+        jButton4 = new javax.swing.JButton();
         jLabel_current_dataset = new javax.swing.JLabel();
         jLabel6 = new javax.swing.JLabel();
         jSeparator2 = new javax.swing.JSeparator();
         jScrollPane1 = new javax.swing.JScrollPane();
-        jTable1 = new javax.swing.JTable();
+        jTable_results = new javax.swing.JTable();
+        jRadioButton_Descendente = new javax.swing.JRadioButton();
+        jRadioButton_Ascendente = new javax.swing.JRadioButton();
+
+        jPanel_ok.setBackground(new java.awt.Color(255, 255, 255));
+
+        jTextArea_DisplayProcess.setEditable(false);
+        jTextArea_DisplayProcess.setBackground(new java.awt.Color(204, 204, 204));
+        jTextArea_DisplayProcess.setColumns(20);
+        jTextArea_DisplayProcess.setForeground(new java.awt.Color(0, 0, 0));
+        jTextArea_DisplayProcess.setLineWrap(true);
+        jTextArea_DisplayProcess.setRows(5);
+        jTextArea_DisplayProcess.setToolTipText("");
+        jTextArea_DisplayProcess.setWrapStyleWord(true);
+        jScrollPane2.setViewportView(jTextArea_DisplayProcess);
+
+        jPanel3.setBackground(new java.awt.Color(0, 102, 102));
+
+        jButton_Close.setBackground(new java.awt.Color(255, 255, 255));
+        jButton_Close.setForeground(new java.awt.Color(0, 0, 0));
+        jButton_Close.setText("CLOSE");
+        jButton_Close.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                jButton_CloseMouseClicked(evt);
+            }
+        });
+
+        javax.swing.GroupLayout jPanel3Layout = new javax.swing.GroupLayout(jPanel3);
+        jPanel3.setLayout(jPanel3Layout);
+        jPanel3Layout.setHorizontalGroup(
+            jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel3Layout.createSequentialGroup()
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addComponent(jButton_Close)
+                .addContainerGap())
+        );
+        jPanel3Layout.setVerticalGroup(
+            jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel3Layout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(jButton_Close)
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+        );
+
+        javax.swing.GroupLayout jPanel_okLayout = new javax.swing.GroupLayout(jPanel_ok);
+        jPanel_ok.setLayout(jPanel_okLayout);
+        jPanel_okLayout.setHorizontalGroup(
+            jPanel_okLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addComponent(jPanel3, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel_okLayout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(jScrollPane2, javax.swing.GroupLayout.DEFAULT_SIZE, 440, Short.MAX_VALUE)
+                .addContainerGap())
+        );
+        jPanel_okLayout.setVerticalGroup(
+            jPanel_okLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel_okLayout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(jScrollPane2, javax.swing.GroupLayout.DEFAULT_SIZE, 374, Short.MAX_VALUE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addComponent(jPanel3, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+        );
+
+        javax.swing.GroupLayout jDialog_LoadingPanelLayout = new javax.swing.GroupLayout(jDialog_LoadingPanel.getContentPane());
+        jDialog_LoadingPanel.getContentPane().setLayout(jDialog_LoadingPanelLayout);
+        jDialog_LoadingPanelLayout.setHorizontalGroup(
+            jDialog_LoadingPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addComponent(jPanel_ok, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+        );
+        jDialog_LoadingPanelLayout.setVerticalGroup(
+            jDialog_LoadingPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addComponent(jPanel_ok, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+        );
+
+        jPanel_ok1.setBackground(new java.awt.Color(255, 255, 255));
+
+        jPanel4.setBackground(new java.awt.Color(0, 102, 102));
+
+        jButton_ok.setBackground(new java.awt.Color(255, 255, 255));
+        jButton_ok.setForeground(new java.awt.Color(0, 0, 0));
+        jButton_ok.setText("OK");
+        jButton_ok.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                jButton_okMouseClicked(evt);
+            }
+        });
+
+        jButton_Close2.setBackground(new java.awt.Color(255, 255, 255));
+        jButton_Close2.setForeground(new java.awt.Color(0, 0, 0));
+        jButton_Close2.setText("CANCEL");
+        jButton_Close2.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                jButton_Close2MouseClicked(evt);
+            }
+        });
+
+        javax.swing.GroupLayout jPanel4Layout = new javax.swing.GroupLayout(jPanel4);
+        jPanel4.setLayout(jPanel4Layout);
+        jPanel4Layout.setHorizontalGroup(
+            jPanel4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel4Layout.createSequentialGroup()
+                .addGap(18, 18, 18)
+                .addComponent(jButton_Close2)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addComponent(jButton_ok)
+                .addGap(24, 24, 24))
+        );
+        jPanel4Layout.setVerticalGroup(
+            jPanel4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel4Layout.createSequentialGroup()
+                .addContainerGap()
+                .addGroup(jPanel4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jButton_ok)
+                    .addComponent(jButton_Close2))
+                .addContainerGap(19, Short.MAX_VALUE))
+        );
+
+        jComboBox_choice.setBackground(new java.awt.Color(255, 255, 255));
+        jComboBox_choice.setForeground(new java.awt.Color(0, 0, 0));
+        jComboBox_choice.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
+
+        jLabel2.setForeground(new java.awt.Color(0, 0, 0));
+        jLabel2.setText("Columna a aplicar contador de palabras:");
+
+        jRadioButton_unii.setBackground(new java.awt.Color(255, 255, 255));
+        buttonGroup_Unico_pares.add(jRadioButton_unii);
+        jRadioButton_unii.setForeground(new java.awt.Color(0, 0, 0));
+        jRadioButton_unii.setSelected(true);
+        jRadioButton_unii.setText("Unico");
+        jRadioButton_unii.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                jRadioButton_uniiMouseClicked(evt);
+            }
+        });
+
+        jRadioButton_pares.setBackground(new java.awt.Color(255, 255, 255));
+        buttonGroup_Unico_pares.add(jRadioButton_pares);
+        jRadioButton_pares.setForeground(new java.awt.Color(0, 0, 0));
+        jRadioButton_pares.setText("Pares");
+        jRadioButton_pares.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                jRadioButton_paresMouseClicked(evt);
+            }
+        });
+
+        jLabel5.setBackground(new java.awt.Color(255, 255, 255));
+        jLabel5.setForeground(new java.awt.Color(0, 0, 0));
+        jLabel5.setText("Tipo de contador: ");
+
+        jLabel7.setBackground(new java.awt.Color(255, 255, 255));
+        jLabel7.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        jLabel7.setForeground(new java.awt.Color(0, 0, 0));
+        jLabel7.setText("Archivo:");
+
+        jLabel_file.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        jLabel_file.setText("-");
+
+        javax.swing.GroupLayout jPanel_ok1Layout = new javax.swing.GroupLayout(jPanel_ok1);
+        jPanel_ok1.setLayout(jPanel_ok1Layout);
+        jPanel_ok1Layout.setHorizontalGroup(
+            jPanel_ok1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addComponent(jPanel4, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+            .addGroup(jPanel_ok1Layout.createSequentialGroup()
+                .addGap(19, 19, 19)
+                .addGroup(jPanel_ok1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                    .addGroup(jPanel_ok1Layout.createSequentialGroup()
+                        .addComponent(jRadioButton_unii, javax.swing.GroupLayout.PREFERRED_SIZE, 98, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(29, 29, 29)
+                        .addComponent(jRadioButton_pares, javax.swing.GroupLayout.PREFERRED_SIZE, 82, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGroup(jPanel_ok1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                        .addComponent(jLabel2, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addComponent(jLabel5, javax.swing.GroupLayout.PREFERRED_SIZE, 214, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(jSeparator3)
+                    .addComponent(jComboBox_choice, 0, 240, Short.MAX_VALUE)
+                    .addComponent(jSeparator4)
+                    .addGroup(jPanel_ok1Layout.createSequentialGroup()
+                        .addComponent(jLabel7)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                        .addComponent(jLabel_file)))
+                .addContainerGap(23, Short.MAX_VALUE))
+        );
+        jPanel_ok1Layout.setVerticalGroup(
+            jPanel_ok1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel_ok1Layout.createSequentialGroup()
+                .addGap(26, 26, 26)
+                .addGroup(jPanel_ok1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jLabel7)
+                    .addComponent(jLabel_file))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(jLabel2)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(jSeparator3, javax.swing.GroupLayout.PREFERRED_SIZE, 10, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(jComboBox_choice, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(14, 14, 14)
+                .addComponent(jLabel5)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(jSeparator4, javax.swing.GroupLayout.PREFERRED_SIZE, 10, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addGroup(jPanel_ok1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jRadioButton_unii)
+                    .addComponent(jRadioButton_pares))
+                .addGap(18, 18, 18)
+                .addComponent(jPanel4, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+        );
+
+        javax.swing.GroupLayout jDialog_choiceLayout = new javax.swing.GroupLayout(jDialog_choice.getContentPane());
+        jDialog_choice.getContentPane().setLayout(jDialog_choiceLayout);
+        jDialog_choiceLayout.setHorizontalGroup(
+            jDialog_choiceLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addComponent(jPanel_ok1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+        );
+        jDialog_choiceLayout.setVerticalGroup(
+            jDialog_choiceLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addComponent(jPanel_ok1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+        );
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
@@ -77,23 +357,18 @@ public class frontend extends javax.swing.JFrame {
             }
         });
 
-        jButton2.setBackground(new java.awt.Color(255, 255, 255));
-        jButton2.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
-        jButton2.setForeground(new java.awt.Color(102, 102, 102));
-        jButton2.setText("---");
-        jButton2.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                jButton2ActionPerformed(evt);
+        jButton_clear.setBackground(new java.awt.Color(255, 255, 255));
+        jButton_clear.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
+        jButton_clear.setForeground(new java.awt.Color(102, 102, 102));
+        jButton_clear.setText("Clear");
+        jButton_clear.setMaximumSize(new java.awt.Dimension(100, 32));
+        jButton_clear.setMinimumSize(new java.awt.Dimension(100, 32));
+        jButton_clear.setPreferredSize(new java.awt.Dimension(100, 32));
+        jButton_clear.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                jButton_clearMouseClicked(evt);
             }
         });
-
-        jButton3.setBackground(new java.awt.Color(255, 255, 255));
-        jButton3.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
-        jButton3.setForeground(new java.awt.Color(102, 102, 102));
-        jButton3.setText("---");
-        jButton3.setMaximumSize(new java.awt.Dimension(100, 32));
-        jButton3.setMinimumSize(new java.awt.Dimension(100, 32));
-        jButton3.setPreferredSize(new java.awt.Dimension(100, 32));
 
         jLabel4.setFont(new java.awt.Font("Segoe UI", 3, 24)); // NOI18N
         jLabel4.setForeground(new java.awt.Color(255, 255, 255));
@@ -111,6 +386,24 @@ public class frontend extends javax.swing.JFrame {
                 jButton_ExitMouseClicked(evt);
             }
         });
+        jButton_Exit.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jButton_ExitActionPerformed(evt);
+            }
+        });
+
+        jButton4.setBackground(new java.awt.Color(255, 255, 255));
+        jButton4.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
+        jButton4.setForeground(new java.awt.Color(102, 102, 102));
+        jButton4.setText("Open process");
+        jButton4.setMaximumSize(new java.awt.Dimension(100, 32));
+        jButton4.setMinimumSize(new java.awt.Dimension(100, 32));
+        jButton4.setPreferredSize(new java.awt.Dimension(100, 32));
+        jButton4.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                jButton4MouseClicked(evt);
+            }
+        });
 
         javax.swing.GroupLayout jPanel2Layout = new javax.swing.GroupLayout(jPanel2);
         jPanel2.setLayout(jPanel2Layout);
@@ -119,20 +412,23 @@ public class frontend extends javax.swing.JFrame {
             .addGroup(jPanel2Layout.createSequentialGroup()
                 .addContainerGap()
                 .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jButton_load, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addComponent(jLabel1, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, 197, Short.MAX_VALUE)
+                    .addComponent(jLabel1, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                     .addComponent(jLabel3, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addComponent(jButton2, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addComponent(jButton3, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                     .addComponent(jLabel4, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                     .addComponent(jSeparator1)
-                    .addComponent(jButton_Exit, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                    .addGroup(jPanel2Layout.createSequentialGroup()
+                        .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
+                            .addComponent(jButton_load, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, 183, Short.MAX_VALUE)
+                            .addComponent(jButton_Exit, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                        .addGap(0, 0, Short.MAX_VALUE))
+                    .addComponent(jButton_clear, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(jButton4, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
                 .addContainerGap())
         );
         jPanel2Layout.setVerticalGroup(
             jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel2Layout.createSequentialGroup()
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addGap(41, 41, 41)
                 .addComponent(jLabel1)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(jLabel3)
@@ -142,13 +438,13 @@ public class frontend extends javax.swing.JFrame {
                 .addComponent(jSeparator1, javax.swing.GroupLayout.PREFERRED_SIZE, 10, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(18, 18, 18)
                 .addComponent(jButton_load, javax.swing.GroupLayout.PREFERRED_SIZE, 42, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(37, 37, 37)
-                .addComponent(jButton3, javax.swing.GroupLayout.PREFERRED_SIZE, 42, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(36, 36, 36)
-                .addComponent(jButton2, javax.swing.GroupLayout.PREFERRED_SIZE, 42, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(60, 60, 60)
+                .addGap(18, 18, 18)
+                .addComponent(jButton4, javax.swing.GroupLayout.PREFERRED_SIZE, 42, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(18, 18, 18)
+                .addComponent(jButton_clear, javax.swing.GroupLayout.PREFERRED_SIZE, 42, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                 .addComponent(jButton_Exit, javax.swing.GroupLayout.PREFERRED_SIZE, 42, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(86, 86, 86))
+                .addGap(44, 44, 44))
         );
 
         jLabel_current_dataset.setBackground(new java.awt.Color(0, 0, 0));
@@ -161,28 +457,40 @@ public class frontend extends javax.swing.JFrame {
         jLabel6.setForeground(new java.awt.Color(0, 0, 0));
         jLabel6.setText("Current data set:");
 
-        jTable1.setBackground(new java.awt.Color(255, 255, 255));
-        jTable1.setForeground(new java.awt.Color(255, 255, 255));
-        jTable1.setModel(new javax.swing.table.DefaultTableModel(
+        jTable_results.setBackground(new java.awt.Color(255, 255, 255));
+        jTable_results.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        jTable_results.setForeground(new java.awt.Color(0, 0, 0));
+        jTable_results.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
-                {null},
-                {null},
-                {null},
-                {null}
+
             },
             new String [] {
-                "Data"
-            }
-        ) {
-            Class[] types = new Class [] {
-                java.lang.String.class
-            };
 
-            public Class getColumnClass(int columnIndex) {
-                return types [columnIndex];
+            }
+        ));
+        jTable_results.setFocusable(false);
+        jScrollPane1.setViewportView(jTable_results);
+
+        jRadioButton_Descendente.setBackground(new java.awt.Color(255, 255, 255));
+        buttonGroup_order.add(jRadioButton_Descendente);
+        jRadioButton_Descendente.setForeground(new java.awt.Color(0, 0, 0));
+        jRadioButton_Descendente.setText("Descending");
+        jRadioButton_Descendente.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                jRadioButton_DescendenteMouseClicked(evt);
             }
         });
-        jScrollPane1.setViewportView(jTable1);
+
+        jRadioButton_Ascendente.setBackground(new java.awt.Color(255, 255, 255));
+        buttonGroup_order.add(jRadioButton_Ascendente);
+        jRadioButton_Ascendente.setForeground(new java.awt.Color(0, 0, 0));
+        jRadioButton_Ascendente.setSelected(true);
+        jRadioButton_Ascendente.setText("Ascending");
+        jRadioButton_Ascendente.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                jRadioButton_AscendenteMouseClicked(evt);
+            }
+        });
 
         javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
         jPanel1.setLayout(jPanel1Layout);
@@ -190,17 +498,21 @@ public class frontend extends javax.swing.JFrame {
             jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel1Layout.createSequentialGroup()
                 .addComponent(jPanel2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(18, 18, 18)
+                .addGap(32, 32, 32)
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(jPanel1Layout.createSequentialGroup()
                         .addComponent(jLabel6, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                        .addGap(18, 18, 18)
-                        .addComponent(jLabel_current_dataset, javax.swing.GroupLayout.DEFAULT_SIZE, 197, Short.MAX_VALUE)
-                        .addGap(321, 321, 321))
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(jLabel_current_dataset, javax.swing.GroupLayout.DEFAULT_SIZE, 91, Short.MAX_VALUE)
+                        .addGap(106, 106, 106)
+                        .addComponent(jRadioButton_Descendente, javax.swing.GroupLayout.PREFERRED_SIZE, 98, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(jRadioButton_Ascendente, javax.swing.GroupLayout.PREFERRED_SIZE, 98, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(25, 25, 25))
                     .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel1Layout.createSequentialGroup()
-                        .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
-                            .addComponent(jScrollPane1, javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(jSeparator2))
+                        .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(jSeparator2)
+                            .addComponent(jScrollPane1))
                         .addGap(24, 24, 24))))
         );
         jPanel1Layout.setVerticalGroup(
@@ -210,12 +522,14 @@ public class frontend extends javax.swing.JFrame {
                 .addGap(39, 39, 39)
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(jLabel6, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addComponent(jLabel_current_dataset, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                    .addComponent(jLabel_current_dataset, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(jRadioButton_Descendente)
+                    .addComponent(jRadioButton_Ascendente))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(jSeparator2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(18, 18, 18)
-                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(35, 35, 35))
+                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 363, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(42, 42, 42))
         );
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
@@ -226,23 +540,100 @@ public class frontend extends javax.swing.JFrame {
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(jPanel1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+            .addComponent(jPanel1, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
         );
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
-    private void jButton2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton2ActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_jButton2ActionPerformed
-
     private void jButton_ExitMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_jButton_ExitMouseClicked
         // TODO add your handling code here:
+        stop_hdfs();
+        System.exit(0);
     }//GEN-LAST:event_jButton_ExitMouseClicked
 
     private void jButton_loadMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_jButton_loadMouseClicked
-        Choose_File();
+
+        if ((store = Load_File()) == null) {
+            JOptionPane.showMessageDialog(null, "Error: Failed to open the file");
+        }
+        jDialog_choice.pack();
+        jDialog_choice.setLocationRelativeTo(this);
+        jDialog_choice.toFront();
+        jDialog_choice.setVisible(true);
     }//GEN-LAST:event_jButton_loadMouseClicked
+
+    private void jButton_CloseMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_jButton_CloseMouseClicked
+        // TODO add your handling code here:
+        close_jd();
+    }//GEN-LAST:event_jButton_CloseMouseClicked
+
+    private void jRadioButton_DescendenteMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_jRadioButton_DescendenteMouseClicked
+        // TODO add your handling code here:
+        if (pares.isEmpty()) {
+            return;
+        }
+        Des_o_asc = false;
+        load_to_table();
+    }//GEN-LAST:event_jRadioButton_DescendenteMouseClicked
+
+    private void jRadioButton_AscendenteMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_jRadioButton_AscendenteMouseClicked
+        // TODO add your handling code here:
+        if (pares.isEmpty()) {
+            return;
+        }
+        Des_o_asc = true;
+        load_to_table();
+    }//GEN-LAST:event_jRadioButton_AscendenteMouseClicked
+
+    private void jButton_clearMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_jButton_clearMouseClicked
+        // TODO add your handling code here:
+        jLabel_current_dataset.setText("-");
+        jLabel_file.setText("-");
+        store = null;
+        pares = new ArrayList<>();
+        jTable_results.setModel(new DefaultTableModel());
+
+    }//GEN-LAST:event_jButton_clearMouseClicked
+
+    private void jButton_okMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_jButton_okMouseClicked
+        // TODO add your handling code here:
+        jDialog_choice.setVisible(false);
+        open_jd();
+
+        File selectedFile = store;
+        String column = "_c" + jComboBox_choice.getSelectedIndex();
+        System.out.println(column+"  ");
+        jButton_load.enable(false);
+        jButton_clear.enable(false);
+        CmdWorker worker = new CmdWorker(selectedFile, column);
+        worker.execute();
+    }//GEN-LAST:event_jButton_okMouseClicked
+
+    private void jButton_Close2MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_jButton_Close2MouseClicked
+        // TODO add your handling code here:
+        jDialog_choice.setVisible(false);
+
+    }//GEN-LAST:event_jButton_Close2MouseClicked
+
+    private void jRadioButton_paresMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_jRadioButton_paresMouseClicked
+        // TODO add your handling code here:
+        uni_o_bi = "bigram";
+    }//GEN-LAST:event_jRadioButton_paresMouseClicked
+
+    private void jRadioButton_uniiMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_jRadioButton_uniiMouseClicked
+        // TODO add your handling code here:
+        uni_o_bi = "unigram";
+    }//GEN-LAST:event_jRadioButton_uniiMouseClicked
+
+    private void jButton_ExitActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton_ExitActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_jButton_ExitActionPerformed
+
+    private void jButton4MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_jButton4MouseClicked
+        // TODO add your handling code here:
+        open_jd();
+    }//GEN-LAST:event_jButton4MouseClicked
 
     /**
      * @param args the command line arguments
@@ -280,22 +671,68 @@ public class frontend extends javax.swing.JFrame {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JButton jButton2;
-    private javax.swing.JButton jButton3;
+    private javax.swing.ButtonGroup buttonGroup_Unico_pares;
+    private javax.swing.ButtonGroup buttonGroup_order;
+    private javax.swing.JButton jButton4;
+    private javax.swing.JButton jButton_Close;
+    private javax.swing.JButton jButton_Close2;
     private javax.swing.JButton jButton_Exit;
+    private javax.swing.JButton jButton_clear;
     private javax.swing.JButton jButton_load;
+    private javax.swing.JButton jButton_ok;
+    private javax.swing.JComboBox<String> jComboBox_choice;
+    private javax.swing.JDialog jDialog_LoadingPanel;
+    private javax.swing.JDialog jDialog_choice;
     private javax.swing.JLabel jLabel1;
+    private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel3;
     private javax.swing.JLabel jLabel4;
+    private javax.swing.JLabel jLabel5;
     private javax.swing.JLabel jLabel6;
+    private javax.swing.JLabel jLabel7;
     private javax.swing.JLabel jLabel_current_dataset;
+    private javax.swing.JLabel jLabel_file;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel2;
+    private javax.swing.JPanel jPanel3;
+    private javax.swing.JPanel jPanel4;
+    private javax.swing.JPanel jPanel_ok;
+    private javax.swing.JPanel jPanel_ok1;
+    private javax.swing.JRadioButton jRadioButton_Ascendente;
+    private javax.swing.JRadioButton jRadioButton_Descendente;
+    private javax.swing.JRadioButton jRadioButton_pares;
+    private javax.swing.JRadioButton jRadioButton_unii;
     private javax.swing.JScrollPane jScrollPane1;
+    private javax.swing.JScrollPane jScrollPane2;
     private javax.swing.JSeparator jSeparator1;
     private javax.swing.JSeparator jSeparator2;
-    private javax.swing.JTable jTable1;
+    private javax.swing.JSeparator jSeparator3;
+    private javax.swing.JSeparator jSeparator4;
+    private javax.swing.JTable jTable_results;
+    private javax.swing.JTextArea jTextArea_DisplayProcess;
     // End of variables declaration//GEN-END:variables
+    //EDITAR CON SUS FILE PATHS
+    boolean Des_o_asc = true;
+    File store;
+    List<pairs> pares = new ArrayList<>();
+    String input_hdfs = "hdfs://localhost:9000/user/hriverav/input/";
+    String output_hdfs = "hdfs://localhost:9000/user/hriverav/outputs/";
+    String spark_py = "~/spark/Pre_procesamiento.py";
+    String wordfreq_jar = "~/wordfreq/target/hadoop-project-1.0-SNAPSHOT.jar";
+    String uni_o_bi = "unigram";
+
+    void open_jd() {
+        jDialog_LoadingPanel.setLocationRelativeTo(this);
+        jDialog_LoadingPanel.toFront();
+        jDialog_LoadingPanel.pack();
+        jDialog_LoadingPanel.setVisible(true);
+    }
+
+    void close_jd() {
+        jDialog_LoadingPanel.setVisible(false);
+        jTextArea_DisplayProcess.setText("");
+    }
+
     class WslCommandException extends Exception {
 
         public WslCommandException(String message) {
@@ -303,44 +740,314 @@ public class frontend extends javax.swing.JFrame {
         }
     }
 
-    void Execute_WSL_Command(String Command){
+    void Execute_bootup_WSL_Command(String Command) {
         try {
-            ProcessBuilder Pb = new ProcessBuilder("wsl", "bash", "-c", Command);
+            ProcessBuilder Pb = new ProcessBuilder("wsl", "bash", "-lc", "cd ~ && ~/env.sh " + Command);
             Process process = Pb.start();
-
-            BufferedReader Reader = new BufferedReader(new InputStreamReader(process.getInputStream()));
             BufferedReader errorReader = new BufferedReader(new InputStreamReader(process.getErrorStream()));
-            String line, error_line;
 
-            while ((line = Reader.readLine()) != null) {
-            }
-            while ((error_line = errorReader.readLine()) != null) {
+            StringBuilder errors = new StringBuilder();
+            String buff;
+            while ((buff = errorReader.readLine()) != null) {
+                errors.append(buff).append("\n");
             }
 
             int exitCode = process.waitFor();
             if (exitCode != 0) {
-                throw new WslCommandException(error_line);
-            } else {
-                System.out.println(line);
+                throw new WslCommandException(errors.toString().trim());
             }
         } catch (IOException | InterruptedException | WslCommandException ex) {
             Logger.getLogger(frontend.class.getName()).log(Level.SEVERE, null, ex);
         }
     }
 
-    void Choose_File() {
-        JFileChooser fileChooser = new JFileChooser();
-        int result = fileChooser.showOpenDialog(null);
+    void read_results() {
+        try {
+            String hadoopCmd = "cat ~/wordfreq/merged_output.txt";
+            ProcessBuilder Pb = new ProcessBuilder("wsl", "bash", "-lc", "cd ~ && ~/env.sh " + hadoopCmd);
+            Process process;
+            process = Pb.start();
+            BufferedReader Reader = new BufferedReader(new InputStreamReader(process.getInputStream()));
+            String buff;
+            while ((buff = Reader.readLine()) != null) {
+                String[] parts = buff.split("\\s+");
+                pares.add(new pairs(parts[0],
+                        Long.parseLong(parts[1])
+                ));
+                System.out.println(buff);
+            }
+            pares.sort((a, b) -> Long.compare(b.count, a.count));
 
+            load_to_table();
+        } catch (IOException ex) {
+            Logger.getLogger(frontend.class.getName()).log(Level.SEVERE, null, ex);
+        }
+
+    }
+
+    void load_to_table() { //false para desc,true para asc 
+        DefaultTableModel model = new DefaultTableModel();
+        String[] columns = {"Word", "Count"};
+        model.setColumnIdentifiers(columns);
+
+        if (!Des_o_asc) {
+            for (int i = pares.size() - 1; i > 0; i--) {
+                pairs p = pares.get(i);
+                model.addRow(new Object[]{p.word, p.count});
+            }
+        } else {
+            for (pairs p : pares) {
+                model.addRow(new Object[]{p.word, p.count});
+            }
+        }
+        jTable_results.setModel(model);
+        JTableHeader header = jTable_results.getTableHeader();
+        header.setFont(new Font("Arial", Font.BOLD, 14));
+        header.setForeground(Color.BLACK);
+        jTable_results.setRowHeight(30);
+    }
+
+    File Load_File() {
+        pares = new ArrayList<>();
+        JFileChooser fileChooser = new JFileChooser();
+        FileNameExtensionFilter filter = new FileNameExtensionFilter("CSV Files", "csv");
+        fileChooser.setFileFilter(filter);
+        int result = fileChooser.showOpenDialog(null);
         if (result == JFileChooser.APPROVE_OPTION) {
             File selectedFile = fileChooser.getSelectedFile();
-            String winPath = selectedFile.getAbsolutePath();
-            String wslPath = winPath.replace("C:", "/mnt/c").replace("\\", "/");
-            System.out.println("Selected file: " + wslPath);
-            String hadoopCmd = "hdfs dfs -put " + wslPath + " /user/Hector/input/";
-            
-            Execute_WSL_Command(hadoopCmd);
+            if (!selectedFile.getName().toLowerCase().endsWith(".csv")) {
+                JOptionPane.showMessageDialog(null, "Seleccione un CSV porfavor.", "Error", JOptionPane.ERROR_MESSAGE);
+                return null;
+            }
+            try (BufferedReader br = new BufferedReader(new FileReader(selectedFile))) {
+                String firstLine = br.readLine();
+                if (firstLine != null) {
+                    String[] columns = firstLine.split(",");
+                    jComboBox_choice.removeAllItems();
+                    for (int i = 0; i < columns.length; i++) {
+                        String cut = columns[i].length() > 40 ? columns[i].substring(0, 40) + "..." : columns[i];
+                        jComboBox_choice.addItem(cut);
+                    }
+                }
+            } catch (IOException e) {
+                e.printStackTrace();
+                return null;
+            }
+            return selectedFile;
+        } else {
+            return null;
         }
     }
 
+    public class CmdWorker extends SwingWorker<Boolean, String> {
+
+        private final File selectedFile;
+        private final String column;
+
+        // Constructor
+        public CmdWorker(File selectedFile, String column) {
+            this.selectedFile = selectedFile;
+            this.column = column;
+        }
+
+        @Override
+        protected Boolean doInBackground() throws Exception {
+            return run_cmd(selectedFile, column);
+        }
+
+        @Override
+        protected void process(List<String> chunks) {
+            for (String msg : chunks) {
+                jTextArea_DisplayProcess.append(msg + "\n");
+            }
+        }
+
+        @Override
+        protected void done() {
+            try {
+                boolean success = get();
+                jTextArea_DisplayProcess.append(success ? "\n-> Finished successfully\n" : "\n-> Failed\n");
+                if (success) {
+                    read_results();
+                }
+            } catch (Exception ex) {
+                jTextArea_DisplayProcess.append("\n-> Worker crashed\n");
+                ex.printStackTrace();
+            }
+            jButton_load.enable(true);
+            jButton_clear.enable(true);
+        }
+
+        private boolean run_cmd(File selectedFile, String column) {
+            try {
+                String winPath = selectedFile.getAbsolutePath();
+                String wslPath = winPath.replace("C:", "/mnt/c").replace("\\", "/");
+
+                // Clean input Hadoop
+                String Cmd = "hdfs dfs -rm " + input_hdfs + selectedFile.getName();
+                this.publish("\nCleaning input Hadoop -Starting");
+                Execute_WSL_Command(Cmd);
+                this.publish("Cleaning input Hadoop -Done");
+
+                // Upload to Hadoop
+                Cmd = "hdfs dfs -put " + wslPath + " " + input_hdfs;
+                this.publish("\nUploading to Hadoop -Starting");
+                if (Execute_WSL_Command(Cmd)) {
+                    throw exceptionNow();
+                }
+                this.publish("Upload to Hadoop -Done");
+
+                // Spark pre-processing
+                Cmd = "spark-submit " + spark_py + " " + input_hdfs + selectedFile.getName() + " " + column;
+                this.publish("\nSpark pre-processing -Starting");
+                Execute_WSL_Command(Cmd);
+                this.publish("Spark pre-processing -Done");
+
+                // Clean Hadoop output
+                Cmd = "hdfs dfs -rm -r -f " + output_hdfs;
+                this.publish("\nCleaning Hadoop output -Starting");
+                Execute_WSL_Command(Cmd);
+                this.publish("Cleaning Hadoop output -Done");
+
+                // Hadoop wordcount
+                Cmd = "hadoop jar " + wordfreq_jar + " com.mycompany.concu_proyecto.WordFreq "
+                        + uni_o_bi + " " + input_hdfs + "/Pre_procesamiento" + " " + output_hdfs;
+                this.publish("\nHadoop wordcount -Starting");
+                if (Execute_WSL_Command(Cmd)) {
+                    throw exceptionNow();
+                }
+                this.publish("Hadoop wordcount -Done");
+
+                // Hadoop merge
+                Cmd = "hdfs dfs -getmerge " + output_hdfs + " ~/wordfreq/merged_output.txt";
+                this.publish("\nHadoop merge -Starting");
+                if (Execute_WSL_Command(Cmd)) {
+                    throw exceptionNow();
+                }
+                this.publish("Hadoop merge -Done");
+                return true;
+                
+            } catch (Exception ex) {
+                this.publish("-> run_cmd fail: " + ex.getMessage());
+                return false;
+            } catch (Throwable ex) {
+                Logger.getLogger(frontend.class.getName()).log(Level.SEVERE, null, ex);
+                return false;
+            }
+        }
+
+        private boolean Execute_WSL_Command(String Command) {
+            try {
+                ProcessBuilder Pb = new ProcessBuilder("wsl", "bash", "-lc", "cd ~ && ~/env.sh " + Command);
+                Process process = Pb.start();
+                BufferedReader errorReader = new BufferedReader(new InputStreamReader(process.getErrorStream()));
+
+                String line;
+                // Read stderr
+                while ((line = errorReader.readLine()) != null) {
+                    this.publish("[ERR] " + line);
+                }
+                int exitCode = process.waitFor();
+                if (exitCode != 0) {
+                    this.publish("Command failed with exit code " + exitCode);
+                    return true; // indicate failure
+                }
+
+                return false; // success
+            } catch (IOException | InterruptedException ex) {
+                this.publish("-> Failure: " + ex.getMessage());
+                return true;
+            }
+        }
+    }
+
+//    boolean run_cmd(File selectedFile, String column, SwingWorker<?, String> worker) {
+//        try {
+//            String winPath = selectedFile.getAbsolutePath();
+//            String wslPath = winPath.replace("C:", "/mnt/c").replace("\\", "/");
+//
+//            worker.publish("Selected file: " + wslPath);
+//
+//            // Clean input Hadoop
+//            String Cmd = "hdfs dfs -rm " + input_hdfs + selectedFile.getName();
+//            worker.publish("\nCleaning input Hadoop -Starting");
+//            Execute_WSL_Command(Cmd, worker);
+//            worker.publish("Cleaning input Hadoop -Done");
+//
+//            // Upload to Hadoop
+//            Cmd = "hdfs dfs -put " + wslPath + " " + input_hdfs;
+//            worker.publish("\nUploading to Hadoop -Starting");
+//            if (Execute_WSL_Command(Cmd, worker)) {
+//                return false;
+//            }
+//            worker.publish("Upload to Hadoop -Done");
+//
+//            // Spark pre-processing
+//            Cmd = "spark-submit " + spark_py + " " + input_hdfs + " " + selectedFile.getName() + " " + column;
+//            worker.publish("\nSpark pre-processing -Starting");
+//            Execute_WSL_Command(Cmd, worker);
+//            worker.publish("Spark pre-processing -Done");
+//
+//            // Clean Hadoop output
+//            Cmd = "hdfs dfs -rm -r -f " + output_hdfs;
+//            worker.publish("\nCleaning Hadoop output -Starting");
+//            Execute_WSL_Command(Cmd, worker);
+//            worker.publish("Cleaning Hadoop output -Done");
+//
+//            // Hadoop wordcount
+//            Cmd = "hadoop jar " + wordfreq_jar + " com.mycompany.concu_proyecto.WordFreq "
+//                    + uni_o_bi + " " + input_hdfs + "/Pre_procesamiento" + " " + output_hdfs;
+//            worker.publish("\nHadoop wordcount -Starting");
+//            if (Execute_WSL_Command(Cmd, worker)) {
+//                return false;
+//            }
+//            worker.publish("Hadoop wordcount -Done");
+//
+//            // Hadoop merge
+//            Cmd = "hdfs dfs -getmerge " + output_hdfs + " ~/wordfreq/merged_output.txt";
+//            worker.publish("\nHadoop merge -Starting");
+//            if (Execute_WSL_Command(Cmd, worker)) {
+//                return false;
+//            }
+//            worker.publish("Hadoop merge -Done");
+//
+//            // Read results
+//            read_results();
+//            return true;
+//
+//        } catch (Exception ex) {
+//            worker.publish("-> run_cmd failed: " + ex.getMessage());
+//            return false;
+//        }
+//    }
+//    boolean Execute_WSL_Command(String Command, SwingWorker<?, String> worker) {
+//        try {
+//            ProcessBuilder Pb = new ProcessBuilder("wsl", "bash", "-lc", "cd ~ && ~/env.sh " + Command);
+//            Process process = Pb.start();
+//
+//            BufferedReader outputReader = new BufferedReader(new InputStreamReader(process.getInputStream()));
+//            BufferedReader errorReader = new BufferedReader(new InputStreamReader(process.getErrorStream()));
+//
+//            String line;
+//
+//            // Read stdout
+//            while ((line = outputReader.readLine()) != null) {
+//                worker.publish("[OUT] " + line);
+//            }
+//            // Read stderr
+//            while ((line = errorReader.readLine()) != null) {
+//                worker.publish("[ERR] " + line);
+//            }
+//            int exitCode = process.waitFor();
+//            if (exitCode != 0) {
+//                worker.publish("Command failed with exit code " + exitCode);
+//                return true; // indicate failure
+//            }
+//
+//            return false; // success
+//        } catch (IOException | InterruptedException ex) {
+//            worker.publish("-> Failure: " + ex.getMessage());
+//            return true;
+//        }
+//    }
 }
